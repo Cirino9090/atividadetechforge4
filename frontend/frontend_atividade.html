@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cadastro — Atividade</title>
+  <style>
+    :root{
+      --bg1: #0f172a;
+      --bg2: #0b1220;
+      --card: rgba(255,255,255,0.06);
+      --accent: #7c3aed;
+      --accent-2:#06b6d4;
+      --glass: rgba(255,255,255,0.04);
+      --text: #e6eef8;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,system-ui,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--text);}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px;}
+    .card{
+      width: 100%;
+      max-width:420px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px) saturate(120%);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .brand{
+      display:flex;gap:12px;align-items:center;margin-bottom:18px;
+    }
+    .logo {
+      width:48px;height:48px;border-radius:10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;place-items:center;color:white;font-weight:700;font-size:18px;
+      box-shadow: 0 6px 18px rgba(124,58,237,0.18);
+    }
+    h1{font-size:20px;margin:0 0 2px 0}
+    p.lead{margin:0;color:rgba(230,238,248,0.75);font-size:13px}
+
+    form{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+    label{font-size:12px;color:rgba(230,238,248,0.8)}
+    .input{
+      display:flex;flex-direction:column;gap:6px;
+    }
+    input[type="text"], input[type="email"], input[type="password"]{
+      width:100%;padding:12px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass);color:var(--text);outline:none;font-size:14px;transition:box-shadow .18s, transform .08s;
+    }
+    input:focus{box-shadow:0 6px 18px rgba(7,89,133,0.12);transform:translateY(-1px)}
+
+    .actions{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}
+    button[type="submit"]{
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white;border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer;
+      box-shadow: 0 8px 24px rgba(7,89,133,0.12);transition:transform .12s, filter .12s;
+    }
+    button[type="submit"]:active{transform:translateY(1px)}
+    .note{font-size:12px;color:rgba(230,238,248,0.7)}
+
+    .msg{
+      margin-top:12px;padding:10px;border-radius:8px;font-size:14px;display:none;
+    }
+    .msg.success{background:linear-gradient(90deg, rgba(6,182,212,0.12), rgba(124,58,237,0.06));border:1px solid rgba(6,182,212,0.12);color:var(--accent-2);display:block;}
+    .msg.error{background:rgba(255,80,80,0.06);border:1px solid rgba(255,80,80,0.12);color:#ffb3b3;display:block;}
+
+    .meta{margin-top:14px;font-size:12px;color:rgba(230,238,248,0.6);text-align:center}
+    footer{margin-top:16px;text-align:center;font-size:12px;color:rgba(230,238,248,0.45)}
+    @media (max-width:480px){.card{padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="main">
+      <div class="brand">
+        <div class="logo">AF</div>
+        <div>
+          <h1>Cadastro — Atividade</h1>
+          <p class="lead">Formulário estilizado para a atividade de backend (Bcrypt + persistência em memória).</p>
+        </div>
+      </div>
+
+      <form id="registerForm" autocomplete="off" novalidate>
+        <div class="input">
+          <label for="username">Nome de usuário</label>
+          <input id="username" name="username" type="text" required maxlength="30" placeholder="ex.: joao123" />
+        </div>
+
+        <div class="input">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required placeholder="seu@exemplo.com" />
+        </div>
+
+        <div class="input">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" required minlength="6" placeholder="mínimo 6 caracteres" />
+        </div>
+
+        <div class="actions">
+          <div class="note">Seu projeto — personalize cores e estilo.</div>
+          <button type="submit">Cadastrar</button>
+        </div>
+
+        <div id="msg" class="msg" role="status" aria-live="polite"></div>
+        <div class="meta">Teste usando o servidor em http://localhost:3000</div>
+      </form>
+
+      <footer>Design simples — entregue como parte da atividade.</footer>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const msg = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.style.display = 'none';
+      msg.className = 'msg';
+      const username = form.username.value.trim();
+      const email = form.email.value.trim();
+      const password = form.password.value;
+
+      if (!username || !email || !password) {
+        showMessage('Preencha todos os campos.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:3000/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const body = await res.json();
+        if (res.ok) {
+          showMessage(body.message || 'Cadastro realizado com sucesso!', 'success');
+          form.reset();
+        } else {
+          showMessage(body.error || 'Erro ao cadastrar. Verifique os dados.', 'error');
+        }
+      } catch (err) {
+        showMessage('Não foi possível conectar ao servidor. Verifique se o backend está rodando.', 'error');
+        console.error(err);
+      }
+    });
+
+    function showMessage(text, type){
+      msg.textContent = text;
+      msg.className = 'msg ' + (type === 'success' ? 'success' : 'error');
+      msg.style.display = 'block';
+      if(type === 'success'){
+        setTimeout(()=> msg.style.display = 'none', 5000);
+      }
+    }
+  </script>
+</body>
+</html>
